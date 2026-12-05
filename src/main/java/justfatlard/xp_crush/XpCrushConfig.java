@@ -2,8 +2,10 @@ package justfatlard.xp_crush;
 
 import java.io.IOException;
 import java.io.StringReader;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
@@ -160,8 +162,7 @@ public final class XpCrushConfig {
 	public static void load() {
 		if (!Files.exists(CONFIG_PATH)) {
 			try {
-				Files.createDirectories(CONFIG_PATH.getParent());
-				Files.writeString(CONFIG_PATH, DEFAULT_CONFIG);
+				writeWhole(DEFAULT_CONFIG.lines().toList());
 			} catch (IOException e) {
 				Main.LOGGER.error("[{}] Failed to create default config: {}", Main.MOD_ID, e.getMessage());
 			}
@@ -265,10 +266,24 @@ public final class XpCrushConfig {
 				}
 			}
 			if (!found) lines.add(key + "=" + value);
-			Files.createDirectories(CONFIG_PATH.getParent());
-			Files.write(CONFIG_PATH, lines);
+			writeWhole(lines);
 		} catch (java.io.IOException e) {
 			Main.LOGGER.error("Could not write {}: {}", CONFIG_PATH, e.getMessage());
+		}
+	}
+
+	/**
+	 * Lines into the file, written beside it and moved over it whole: opening the real file to
+	 * write empties it first, and a game stopped mid-write leaves a torn file read back as defaults.
+	 */
+	private static void writeWhole(java.util.List<String> lines) throws IOException {
+		Files.createDirectories(CONFIG_PATH.getParent());
+		Path tmp = CONFIG_PATH.resolveSibling(CONFIG_PATH.getFileName() + ".tmp");
+		Files.write(tmp, lines);
+		try {
+			Files.move(tmp, CONFIG_PATH, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+		} catch (AtomicMoveNotSupportedException e) {
+			Files.move(tmp, CONFIG_PATH, StandardCopyOption.REPLACE_EXISTING);
 		}
 	}
 
