@@ -17,7 +17,8 @@ import org.slf4j.LoggerFactory;
  * out from the recipe tree, so a diamond pickaxe pays what its diamonds pay and a stack of
  * cobblestone pays for being a stack of cobblestone.
  *
- * <p>And a few more ways for experience to move: a mob that died with nobody's help pays a share,
+ * <p>And a few more ways for experience to move: a mob that died with nobody's help pays a share
+ * (with Pandorical, whose world rule it is now),
  * a hopper with an empty bottle fills it from the orbs that land in it, and a lectern binds your
  * levels into a book you can carry.
  *
@@ -33,6 +34,12 @@ public class Main implements ModInitializer {
 		XpCrushConfig.load();
 		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("pandorical")) {
 			justfatlard.xp_crush.integration.CrushSettings.register();
+		} else {
+			// Moved to Pandorical in 1.2.3 as a rule of the world, so without it there is nothing
+			// here to pay it. Said once at start, so the server's owner is not left wondering
+			// where the readme's feature went.
+			LOGGER.warn("[{}] Pandorical is not installed, so mobs dying on their own drop no XP: "
+				+ "that is one of Pandorical's rules of the world now. Install Pandorical 15.37.0 or newer for it.", MOD_ID);
 		}
 
 		// The recipe tree is read once the recipes exist, and again whenever a reload changes them.

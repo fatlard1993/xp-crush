@@ -35,6 +35,8 @@ So a stack of cobblestone pays about three points, a diamond pickaxe about six, 
 
 Vanilla pays experience only for a death a player had a recent hand in. The fall, the lava, the iron golem and the trapdoor all pay nothing. Here they pay a share, three quarters by default, on the same terms vanilla applies otherwise: the mob has to be one that drops, and the game rule has to be on. Deaths vanilla already pays for are left to vanilla, so nothing is paid twice. This one needs Pandorical on the server; see below.
 
+This one needs [Pandorical](https://github.com/fatlard1993/pandorical) on the server: it is one of Pandorical's rules of the world, which XP Crush asks for on. Without Pandorical, mobs dying on their own pay nothing, and the server's log says so when it starts.
+
 ## Bottling
 
 A hopper with an empty glass bottle in it, or in the container it feeds, takes in the experience orbs that land in it. It holds what it has taken as a number, and every time that reaches a bottle's worth, seven points by default, an empty bottle is filled and put back where the empty came from.
