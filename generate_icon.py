@@ -1,15 +1,27 @@
 #!/usr/bin/env python3
-"""Generate XP Crush's mod menu icon: an anvil coming down on a bottle of experience.
+"""Generate XP Crush's mod menu icon: an anvil that has just come down on a
+diamond sword lying on a grass block, the sword's hilt and tip sticking out
+from under it, and experience orbs spilling out round the anvil's foot: an
+item crushed and paid back as experience.
+
+The anvil is built from the vanilla anvil model's four boxes and drawn in the
+isometric view of a Minecraft inventory block with a depth buffer, every face
+a vanilla texture at three screen pixels to a texture pixel, sheared to the
+view and never smoothed. The sword lies on the block top at that same scale.
+The orbs are cut from the game's experience orb sheet and tinted the way the
+game tints them, green to yellow, drawn smaller, as particles are. A dark rim
+keeps the silhouette against the sky at 32px.
 
 Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow,
-the same script generated art approach as the rest of the suite. Deterministic:
-re-running produces identical bytes. Source pixels are read straight out of the
-vanilla Minecraft jar and scaled nearest neighbour, never smoothed.
+the same script generated art approach as the rest of the suite.
+Deterministic: re-running produces identical bytes. Source pixels are read
+straight out of the vanilla Minecraft jar.
 
 Usage: python3 generate_icon.py [path/to/minecraft.jar]
 """
 
 import glob
+import math
 import os
 import struct
 import sys
@@ -19,10 +31,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "src/main/resources/assets/xp-crush/icon.png")
 
-CLEAR = (0, 0, 0, 0)
 _JAR = None
-
-
 def minecraft_version():
     """The version this mod targets, so the icon is cut from the same jar the
     mod is built against rather than whatever happens to be cached."""
@@ -188,79 +197,186 @@ def write_png(path, pixels):
     print("wrote %s (%dx%d)" % (path, width, height))
 
 
-def scale(pixels, n):
-    """Nearest neighbour only: these are pixel textures, never smooth them."""
-    return [[px for px in row for _ in range(n)] for row in pixels for _ in range(n)]
-
-def shade(px, factor):
-    return (min(255, int(px[0] * factor)), min(255, int(px[1] * factor)),
-            min(255, int(px[2] * factor)), px[3])
+def shade(px, f):
+    return (min(255, int(px[0] * f)), min(255, int(px[1] * f)),
+            min(255, int(px[2] * f)), px[3])
 
 
-
-# Experience orb greens, from the orb's own sprite sheet.
-ORB_BRIGHT = (0xE6, 0xFF, 0x73, 0xFF)
-ORB_DEEP = (0x7F, 0xDB, 0x1F, 0xFF)
-# Fixed, so the icon is byte for byte reproducible.
-SPARKS = ((3, 20, ORB_BRIGHT), (5, 26, ORB_DEEP), (26, 19, ORB_DEEP), (28, 25, ORB_BRIGHT),
-          (2, 29, ORB_DEEP), (29, 30, ORB_DEEP), (6, 17, ORB_DEEP), (25, 28, ORB_BRIGHT))
-
-# The anvil, drawn rather than cut: the block's side texture is a plain grey
-# slab, because the model carries the shape and the texture only the grain.
-# Its greys are the block's own, read off the top face.
-ANVIL = (
-    "..LLLLLLLLLLLLLLLL..",
-    "..MMMMMMMMMMMMMMMM..",
-    "...DDDDDDDDDDDDDD...",
-    ".......MMMMMM.......",
-    ".......DMMMMD.......",
-    ".......DMMMMD.......",
-    "......MMMMMMMM......",
-    "....MMMMMMMMMMMM....",
-    "....DDDDDDDDDDDD....",
-)
-# Streaks above it, so it is coming down rather than sitting there.
-FALL = ((9, 0, 1), (22, 0, 1), (15, 0, 0))
+def tint(px, c):
+    return (px[0] * c[0] // 255, px[1] * c[1] // 255, px[2] * c[2] // 255, px[3])
 
 
-def paste(canvas, sprite, left, top):
-    for y, row in enumerate(sprite):
-        for x, px in enumerate(row):
-            if px[3] > 0 and 0 <= top + y < len(canvas) and 0 <= left + x < len(canvas[0]):
-                canvas[top + y][left + x] = px
+SIZE = 128
+TOP, LEFT, RIGHT = 1.0, 0.8, 0.6
 
 
-def anvil_greys():
-    """Lightest, middling and darkest opaque pixels of the anvil's top face."""
-    seen = sorted({px[:3] for row in vanilla("block/anvil_top.png") for px in row if px[3] > 0},
-                  key=sum)
-    # Lifted a step, because the top face is lit from above in the game and flat here.
-    return {"L": shade(seen[-1] + (255,), 1.6), "M": shade(seen[len(seen) // 2] + (255,), 1.15),
-            "D": shade(seen[0] + (255,), 0.8)}
+class Iso:
+    """The isometric view of a Minecraft inventory block: x runs down to the
+    right, z down to the left, y up. One world unit is one texture pixel and
+    is drawn `s` screen pixels wide, so every texture lands at a whole-number
+    scale, sheared to the view and never resampled. A depth buffer sorts
+    what hides what (bigger x + y + z is nearer)."""
+
+    def __init__(self, s, ox, oy, ground):
+        self.s, self.ox, self.oy = s, ox, oy
+        self.px = [[ground] * SIZE for _ in range(SIZE)]
+        self.depth = [[None] * SIZE for _ in range(SIZE)]
+
+    def put(self, sx, sy, d, c):
+        if 0 <= sx < SIZE and 0 <= sy < SIZE and c[3] > 0:
+            if self.depth[sy][sx] is None or d >= self.depth[sy][sx]:
+                self.depth[sy][sx] = d
+                self.px[sy][sx] = c
+
+    def project(self, x, y, z):
+        return ((x - z) * self.s + self.ox, ((x + z) / 2 - y) * self.s + self.oy)
+
+    def span(self, pts):
+        xs, ys = zip(*(self.project(*p) for p in pts))
+        return (range(int(min(ys)) - 1, int(max(ys)) + 2),
+                range(int(min(xs)) - 1, int(max(xs)) + 2))
+
+    def box(self, x0, y0, z0, w, h, d, left, right=None, top=None, light=None):
+        """A solid box w along x, h up, d along z. Textures are laid by world
+        position, the way the game lines a block's faces up with the grid.
+        left faces +z, right faces +x."""
+        right = right or left
+        top = top or left
+        lt, ll, lr = light or (TOP, LEFT, RIGHT)
+        x1, y1, z1 = x0 + w, y0 + h, z0 + d
+        rows, cols = self.span([(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)])
+        for sy in rows:
+            for sx in cols:
+                X = (sx + 0.5 - self.ox) / self.s
+                Y = (sy + 0.5 - self.oy) / self.s
+                s2 = 2 * (Y + y1)
+                x, z = (s2 + X) / 2, (s2 - X) / 2
+                if x0 <= x < x1 and z0 <= z < z1:
+                    self.put(sx, sy, x + y1 + z, shade(top(x, z, "top"), lt))
+                    continue
+                z = x1 - X
+                y = (x1 + z) / 2 - Y
+                if z0 <= z < z1 and y0 <= y < y1:
+                    self.put(sx, sy, x1 + y + z, shade(right(-z, -y, "right"), lr))
+                    continue
+                x = X + z1
+                y = (x + z1) / 2 - Y
+                if x0 <= x < x1 and y0 <= y < y1:
+                    self.put(sx, sy, x + y + z1, shade(left(x, -y, "left"), ll))
+
+    def flat(self, sprite, x0, y, z0, k=1.0, turn=0, thick=1, light=TOP):
+        """An item lying face up on the plane at height y, its pixels k world
+        units square, extruded `thick` units like a held item: the lower
+        layers darker, so it has an edge."""
+        n = len(sprite)
+        size = n * k
+        for layer in range(thick, -1, -1):
+            yy = y + layer * k * 0.5 if thick else y
+            f = light if layer == thick else light * 0.7
+            rows, cols = self.span([(x0, yy, z0), (x0 + size, yy, z0), (x0, yy, z0 + size), (x0 + size, yy, z0 + size)])
+            for sy in rows:
+                for sx in cols:
+                    X = (sx + 0.5 - self.ox) / self.s
+                    Y = (sy + 0.5 - self.oy) / self.s
+                    s2 = 2 * (Y + yy)
+                    x, z = (s2 + X) / 2, (s2 - X) / 2
+                    if not (x0 <= x < x0 + size and z0 <= z < z0 + size):
+                        continue
+                    u, v = int((x - x0) / k), int((z - z0) / k)
+                    for _ in range(turn):
+                        u, v = n - 1 - v, u
+                    c = sprite[v][u]
+                    if c[3] > 128:
+                        self.put(sx, sy, x + yy + z + 0.01 * layer, shade(c, f))
+
+    def stand(self, sprite, x, y, z, k=1.0, depth_bias=0.0):
+        """An item standing upright on the point (x, y, z), facing the viewer,
+        its pixels k world units tall: drawn in screen space."""
+        n = len(sprite)
+        px = self.s * k
+        bx, by = self.project(x, y, z)
+        d = x + y + z + depth_bias
+        w = n * px
+        for v in range(n):
+            for u in range(n):
+                c = sprite[v][u]
+                if c[3] <= 128:
+                    continue
+                for yy in range(int(by - (n - v) * px), int(by - (n - v - 1) * px)):
+                    for xx in range(int(bx - w / 2 + u * px), int(bx - w / 2 + (u + 1) * px)):
+                        self.put(xx, yy, d, c)
+
+    def rimmed(self, rim):
+        out = [row[:] for row in self.px]
+        for y in range(SIZE):
+            for x in range(SIZE):
+                if self.depth[y][x] is not None:
+                    continue
+                if any(0 <= y + dy < SIZE and 0 <= x + dx < SIZE
+                       and self.depth[y + dy][x + dx] is not None
+                       for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1))):
+                    out[y][x] = rim
+        return out
+
+
+def tex(t):
+    """A sampler that tiles a 16px texture by world position."""
+    n = len(t)
+    return lambda a, b, face: t[math.floor(b) % n][math.floor(a) % n]
+
+
+def sprite_at(c, sprite, cx, cy, px, d=1e9):
+    """A sprite centred on screen point (cx, cy), px screen pixels to its
+    pixel, over everything (particles in the air)."""
+    n = len(sprite)
+    x0, y0 = cx - n * px // 2, cy - n * px // 2
+    for v in range(n):
+        for u in range(n):
+            col = sprite[v][u]
+            if col[3] > 128:
+                for yy in range(y0 + v * px, y0 + (v + 1) * px):
+                    for xx in range(x0 + u * px, x0 + (u + 1) * px):
+                        c.put(xx, yy, d, col)
+
+
+SKY = (0x8E, 0xB4, 0xEC, 0xFF)
+RIM = (0x14, 0x14, 0x18, 0xFF)
+GRASS = (0x91, 0xBD, 0x59)
+LIME = (0xA0, 0xFF, 0x20)
+GOLD = (0xE8, 0xFF, 0x20)
+
+# Orbs spilling out round the anvil's foot: screen x, y, which orb on the
+# sheet (0 smallest), tint.
+ORBS = [(20, 106, 7, GOLD), (108, 104, 6, LIME), (12, 78, 3, LIME),
+        (118, 80, 2, GOLD), (18, 54, 0, GOLD)]
+
+
+def orb(sheet, i, colour):
+    """One frame of the 4x4 experience orb sheet, tinted."""
+    cx, cy = (i % 4) * 16, (i // 4) * 16
+    return [[tint(sheet[cy + y][cx + x], colour) for x in range(16)] for y in range(16)]
+
+
+def anvil(c, side, top):
+    """The anvil model's boxes: foot, step, waist and face."""
+    c.box(2, 0, 2, 12, 4, 12, side)
+    c.box(4, 4, 3, 8, 1, 10, side)
+    c.box(6, 5, 4, 4, 5, 8, side)
+    c.box(3, 10, 0, 10, 6, 16, side, side, top)
 
 
 def build_icon():
-    """An anvil coming down on a bottle of experience, on a stone floor: the
-    whole mod in one frame. What gets crushed comes out as what the bottle holds."""
-    stone = [[shade(px, 0.35) for px in row] for row in vanilla("block/smooth_stone.png")]
-    canvas = [[stone[y % 16][x % 16] for x in range(32)] for y in range(32)]
-
-    greys = anvil_greys()
-    for y, row in enumerate(ANVIL):
-        for x, key in enumerate(row):
-            if key != ".":
-                canvas[3 + y][6 + x] = greys[key]
-    for x, top, length in FALL:
-        for y in range(top, top + length + 1):
-            canvas[y][x] = greys["L"]
-
-    paste(canvas, vanilla("item/experience_bottle.png"), 8, 16)
-    for x, y, colour in SPARKS:
-        canvas[y][x] = colour
-    return scale(canvas, 4)
+    c = Iso(3, 64, 62, SKY)
+    grass_top = [[tint(p, GRASS) for p in row] for row in vanilla("block/grass_block_top.png")]
+    grass_side = tex(vanilla("block/grass_block_side.png"))
+    c.box(0, -16, 0, 16, 16, 16, grass_side, grass_side, tex(grass_top))
+    c.flat(vanilla("item/diamond_sword.png"), 3, 0, 3)
+    anvil(c, tex(vanilla("block/anvil.png")), tex(vanilla("block/anvil_top.png")))
+    sheet = vanilla("entity/experience/experience_orb.png")
+    for x, y, i, colour in ORBS:
+        sprite_at(c, orb(sheet, i, colour), x, y, 2)
+    return c.rimmed(RIM)
 
 
 if __name__ == "__main__":
-    icon = build_icon()
-    assert len(icon) == 128 and len(icon[0]) == 128, "mod menu icons are 128x128"
-    write_png(OUT, icon)
+    write_png(OUT, build_icon())
