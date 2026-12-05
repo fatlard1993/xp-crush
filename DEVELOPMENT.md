@@ -16,10 +16,10 @@ For what the mod is and how it plays, see [README.md](README.md).
 | `mixin/AnvilBottleMixin.java` | The anvil's result for bottles on a mending item |
 | `mixin/PistonCrushMixin.java` | After a moving piston block has shoved everything in its way |
 | `mixin/FallingBlockCrushMixin.java` | The moment a falling block lands |
-| `mixin/LivingEntityXpMixin.java` | The share paid for a death nobody caused |
 | `mixin/ExperienceOrbHopperMixin.java` | Offering each orb to the hopper it landed in |
 | `mixin/ExperienceOrbAccessor.java` | How many orbs a merged orb stands for |
 | `mixin/HopperXpMixin.java` | The number a hopper holds between bottles, saved with it |
+| `integration/CrushSettings.java` | The switches on the Pandorical mods menu, and asking Pandorical for the share paid for a death nobody caused |
 | `generate_icon.py` | The mod menu icon, cut from vanilla's own textures |
 
 ## Installation
