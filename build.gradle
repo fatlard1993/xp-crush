@@ -19,24 +19,22 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-
-	// Optional: the settings page in Pandorical's mods menu. Compile-only and never bundled; the
-	// class that names Pandorical is only loaded when it is installed, so vanilla servers without
-	// it are unaffected. Resolved by the version Pandorical declares, since Gradle never clears
-	// build/libs and a pinned name keeps compiling against whatever an old build left behind.
-	def pandoricalProps = file("../pandorical/gradle.properties")
-	if (pandoricalProps.exists()) {
-		def pandoricalVersion = new Properties().with {
-			pandoricalProps.withInputStream { load(it) }
-			getProperty("mod_version")?.trim()
-		}
-		def pandoricalJar = file("../pandorical/build/libs/pandorical-${pandoricalVersion}.jar")
-		if (!pandoricalJar.exists()) {
-			throw new GradleException("pandorical ${pandoricalVersion} is not built. Run `mc-build pandorical` first.")
-		}
-		compileOnly files(pandoricalJar)
-	}
 }
+
+// Pandorical is a build-time requirement and a runtime option: the settings page and the world
+// rule this mod asks for name its types directly, so javac needs the jar, while at runtime
+// everything that touches it is gated behind isModLoaded. The shared block lives in pandorical's
+// own repo, because its absence is exactly what needs reporting.
+def pandoricalDependency = file("../pandorical/gradle/dependent.gradle")
+if (!pandoricalDependency.exists()) {
+	throw new GradleException(
+		"${project.name} compiles against Pandorical's API, so the pandorical repo has to sit\n" +
+		"beside this one at ../pandorical:\n" +
+		"  git clone https://github.com/fatlard1993/pandorical ../pandorical\n" +
+		"  ./gradlew build -p ../pandorical\n" +
+		"Pandorical stays optional at runtime; this is a build-time dependency only.")
+}
+apply from: pandoricalDependency
 
 // Fabric tests these predicates against the loader's *normalized* game version,
 // not Mojang's id: 26.3-snapshot-10 is compared as 26.3-alpha.10. So a floor of
