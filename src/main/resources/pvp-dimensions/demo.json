@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Alchemist", "disguise": "minecraft:witch" },
     "name": "XP Crush",
     "icon": "minecraft:anvil",
     "about": [
