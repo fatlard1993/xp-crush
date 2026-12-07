@@ -3,7 +3,7 @@
 	"id": "xp-crush",
 	"version": "${version}",
 	"name": "XP Crush",
-	"description": "Crush dropped items under a piston or anvil for experience",
+	"description": "Crush dropped items under a piston, anvil or falling sand for experience worth what they took to make",
 	"authors": [
 		"justfatlard"
 	],
