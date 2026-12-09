@@ -4,6 +4,9 @@
 		"And a few more ways for experience to move: mobs that die on their own pay a share, hoppers fill bottles, anvils mend with them, and a lectern binds experience into a book."
 	],
 	"versions": {
+		"1.2.8": [
+			"Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+		],
 		"1.2.7": [
 			"The short description names every crusher and what a crushed item pays."
 		],
