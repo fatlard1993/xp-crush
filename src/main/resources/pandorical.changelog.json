@@ -13,12 +13,10 @@
 		],
 		"1.2.5": [
 			"A game stopped while saving its settings no longer leaves the file torn and read back as defaults.",
-			"Builds against Pandorical through the suite's shared dependent.gradle, which also refuses a Pandorical jar older than its source.",
-			"Without Pandorical the server's log says that mobs dying on their own drop no XP, and the readme says that part needs it."
+			"Builds against Pandorical through the suite's shared dependent.gradle, which also refuses a Pandorical jar older than its source."
 		],
 		"1.2.3": [
-			"XP from mobs dying on their own moves to Pandorical as a rule of the world, which this asks on as it was here.",
-			"An older Pandorical no longer stops the server: XP from mobs dying on their own is left off with a warning instead of the loader refusing to start."
+			"XP from mobs dying on their own moves to Pandorical as a rule of the world, which this asks on as it was here."
 		],
 		"1.2.1": [
 			"Orbs piled on a hopper with no bottle to fill look for one once a tick between them, not once each."
