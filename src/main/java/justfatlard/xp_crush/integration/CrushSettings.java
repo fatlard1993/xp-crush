@@ -22,6 +22,7 @@ public final class CrushSettings {
 			.describe("Only as a column: one block on its own pops the item out")
 			.backedBy(player -> XpCrushConfig.fallingColumns(), (player, on) -> XpCrushConfig.setFallingColumns(on));
 		group.number("columnMin", "Blocks in a crushing column", 2, 16, 1, 2)
+			.describe("The fewest falling blocks stacked together that crush an item")
 			.backedBy(player -> XpCrushConfig.columnMin(), (player, blocks) -> XpCrushConfig.setColumnMin(blocks));
 		// XP from mobs dying on their own lives in Pandorical now, as a rule of the world; asked on, as it was here.
 		// A Pandorical from before the rules has no such call, and is left to run without it.
@@ -33,6 +34,7 @@ public final class CrushSettings {
 		group.toggle("hopperBottles", "Hoppers fill bottles with XP", true)
 			.backedBy(player -> XpCrushConfig.hopperBottles(), (player, on) -> XpCrushConfig.setHopperBottles(on));
 		group.number("xpPerBottle", "XP to fill a bottle", 1, 50, 1, 7)
+			.describe("Points of XP a hopper puts into each bottle")
 			.backedBy(player -> XpCrushConfig.xpPerBottle(), (player, points) -> XpCrushConfig.setXpPerBottle(points));
 		group.toggle("anvilBottles", "Anvils mend with XP bottles", true)
 			.describe("Bottles o' enchanting repair anything with mending")
