@@ -8,9 +8,6 @@
 		"1.2.8": [
 			"Runs on Minecraft 26.4."
 		],
-		"1.2.7": [
-			"The short description names every crusher and what a crushed item pays."
-		],
 		"1.2.6": [
 			"The demo's guide is Alchemist as a witch, where npcd is installed."
 		],
@@ -18,9 +15,6 @@
 			"A game stopped while saving its settings no longer leaves the file torn and read back as defaults.",
 			"Builds against Pandorical through the suite's shared dependent.gradle, which also refuses a Pandorical jar older than its source.",
 			"Without Pandorical the server's log says that mobs dying on their own drop no XP, and the readme says that part needs it."
-		],
-		"1.2.4": [
-			"A mod menu icon: an anvil come down on a diamond sword on a grass block, experience orbs spilling out round its foot."
 		],
 		"1.2.3": [
 			"XP from mobs dying on their own moves to Pandorical as a rule of the world, which this asks on as it was here.",
