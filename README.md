@@ -1,10 +1,8 @@
 # XP Crush
 
-A Minecraft Fabric mod. Crush a dropped item under a piston, an anvil or a fall of sand and get experience back, worth what the item took to make. And a few more ways for experience to move: hoppers fill bottles, anvils mend with them, lecterns bind experience into books.
+An item on the floor is worth what went into it, and vanilla has no way to get any of that back. It burns, it despawns, it falls in lava, and the diamonds it was made of are gone. Here, an item that gets **crushed** turns into experience orbs instead, and the amount is worked out from what it took to make. And a few more ways for experience to move: hoppers fill bottles, anvils mend with them, lecterns bind experience into books.
 
-## What This Mod Does
-
-An item on the floor is worth what went into it, and vanilla has no way to get any of that back. It burns, it despawns, it falls in lava, and the diamonds it was made of are gone. Here, an item that gets **crushed** turns into experience orbs instead, and the amount is worked out from what it took to make.
+## Crushing
 
 Three things crush:
 
@@ -16,7 +14,7 @@ The item is destroyed, breaks with its own particles and sound, and pays out whe
 
 **Harder pays more.** An anvil dropped from higher, a taller column of sand, a longer line of blocks behind a piston head: each block of fall beyond the second and each extra block in the stack or the chain adds to what the item pays, up to a ceiling of four times. An anvil from ten up pays nearly double; a piston shoving a full line of twelve pays the ceiling. Pistons closing on one item from several sides add their lines together, and two heads meeting from opposite sides count for more again: being caught between two things driving is not the same as being driven into a wall. A ring of four heads with a block each, pressing on both axes, reaches the ceiling.
 
-## What An Item Is Worth
+## What an item is worth
 
 Worked out from the recipe tree rather than written down per item, because the tree already knows. A crafted thing is worth its ingredients plus a little for the crafting, divided by how many the recipe makes. Where several recipes make it, the cheapest one sets the price, since that is the one a player would have used. Smelting, stonecutting, smithing and brewing all count as recipes.
 
@@ -31,11 +29,9 @@ On top of the item's own price:
 
 So a stack of cobblestone pays about three points, a diamond pickaxe about six, and a netherite sword with a full set of enchantments pays like the evening it cost.
 
-## Experience From Nobody's Kill
+## Experience from nobody's kill
 
-Vanilla pays experience only for a death a player had a recent hand in. The fall, the lava, the iron golem and the trapdoor all pay nothing. Here they pay a share, three quarters by default, on the same terms vanilla applies otherwise: the mob has to be one that drops, and the game rule has to be on. Deaths vanilla already pays for are left to vanilla, so nothing is paid twice. This one needs Pandorical on the server; see below.
-
-This one needs [Pandorical](https://github.com/fatlard1993/pandorical) on the server: it is one of Pandorical's rules of the world, which XP Crush asks for on. Without Pandorical, mobs dying on their own pay nothing, and the server's log says so when it starts.
+Vanilla pays experience only for a death a player had a recent hand in. The fall, the lava, the iron golem and the trapdoor all pay nothing. Here they pay a share, three quarters by default, on the same terms vanilla applies otherwise: the mob has to be one that drops, and the game rule has to be on. Deaths vanilla already pays for are left to vanilla, so nothing is paid twice. Needs Pandorical on the server.
 
 ## Bottling
 
@@ -45,7 +41,7 @@ A hopper with no empty bottle anywhere leaves the orbs alone: a hopper that swal
 
 The held number is saved with the hopper, so a farm does not lose a part-filled bottle to a restart.
 
-## Mending At The Anvil
+## Mending at the anvil
 
 A damaged tool, weapon or piece of armour with Mending goes on the left of an anvil, bottles o' enchanting on the right, and it comes out repaired. Each bottle mends what the experience inside it would mend picked up as orbs: seven points by default, so fourteen durability. The anvil uses as many bottles as the damage needs, takes one level for the work, and leaves the item's prior-work penalty where it was, since mending is the way round that penalty and the bottles are the payment.
 
@@ -65,7 +61,7 @@ Write `/xp 500` on the first line of a book and quill and set it on a lectern. I
 
 If you do not have enough, the book stays a book and gains a line spelling out the sum and saying how many you could have bound, and the lectern takes it like any other book. Fix the number and try again; only the first line is read, and a second try replaces the note rather than stacking one. If the spelling is wrong, nothing happens at all.
 
-## Details Worth Knowing
+## Details worth knowing
 
 - **Only crushing pays.** Items that burn, blow up or land on a cactus are destroyed by vanilla as they always were, and pay nothing.
 - **Fractions are paid by chance** rather than dropped, so sixty-four things worth a twentieth each still average about three points.
@@ -75,7 +71,9 @@ If you do not have enough, the book stays a book and gains a line spelling out t
 - **A recipe loop costs nothing extra.** An item on one is priced by the cheapest way into it, so nuggets from an ingot from nuggets bottom out on whichever side has a price of its own. Anything made only from things made from each other, with no raw material under it anywhere, is worth the raw price.
 - **Binding empties and refills.** Your experience is set to zero and what is left after the binding is given back through the game's own rule, so the level you land on is the one those points buy and not an approximation of it.
 
-## Configuration
+## For server owners
+
+### Configuration
 
 `config/xp-crush.properties`, written out in full on first run with the price list in it.
 
@@ -103,16 +101,16 @@ If you do not have enough, the book stays a book and gains a line spelling out t
 | `rarity_uncommon` / `rarity_rare` / `rarity_epic` | 2 / 4 / 8 | Multipliers by rarity |
 | `worth.<item id>` | see file | A raw material's price, in experience points each |
 
-## Pandorical
+### Pandorical
 
-Not needed for the crushing, the bottles, the mending and the tomes. Everything here happens on the server and shows up on a vanilla client as items vanishing and orbs appearing, bottles filling, and a book that glows.
+Not needed for the crushing, the bottles, the mending and the tomes. Without Pandorical, mobs dying on their own pay nothing, and the server's log says so when it starts. Everything here happens on the server and shows up on a vanilla client as items vanishing and orbs appearing, bottles filling, and a book that glows.
 
 With Pandorical on the server, ops get XP Crush's page in its mods menu: the switches for pistons, anvils and stalactites, falling columns, hopper bottles, anvil mending and tomes, and the column size and the experience a bottle takes. Mobs that die on their own paying a share of their XP is now one of Pandorical's rules of the world, so it needs Pandorical on the server: XP Crush asks for it on, and its switch and share are on Pandorical's page. Prices and scaling stay in the file.
 
-## Development
+### Development
 
 Installing and the map of the source are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).

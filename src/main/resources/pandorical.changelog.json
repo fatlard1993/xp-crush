@@ -1,8 +1,9 @@
 {
 	"overview": [
-		"Crush a dropped item under a piston, an anvil or a falling column of sand and get experience back, worth what the item took to make.",
+		"An item that burns or despawns takes everything it was made of with it. Crush it under a piston, an anvil or a falling column of sand instead, and get back experience worth what it took to make.",
 		"And a few more ways for experience to move: mobs that die on their own pay a share, hoppers fill bottles, anvils mend with them, and a lectern binds experience into a book."
 	],
+	"group": "Storage and crafting",
 	"versions": {
 		"1.2.8": [
 			"Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
