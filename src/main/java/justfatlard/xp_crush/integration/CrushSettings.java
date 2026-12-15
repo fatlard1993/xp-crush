@@ -40,6 +40,7 @@ public final class CrushSettings {
 			.describe("Bottles o' enchanting repair anything with mending")
 			.backedBy(player -> XpCrushConfig.anvilBottles(), (player, on) -> XpCrushConfig.setAnvilBottles(on));
 		group.toggle("tomes", "XP tomes on lecterns", true)
+			.describe("A book and quill reading /xp and a number, set on a lectern, binds that much of your XP into a tome")
 			.backedBy(player -> XpCrushConfig.tomes(), (player, on) -> XpCrushConfig.setTomes(on));
 	}
 }
