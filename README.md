@@ -1,5 +1,7 @@
 # XP Crush
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/xp-crush"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 An item on the floor is worth what went into it, and vanilla has no way to get any of that back. It burns, it despawns, it falls in lava, and the diamonds it was made of are gone. Here, an item that gets **crushed** turns into experience orbs instead, and the amount is worked out from what it took to make. And a few more ways for experience to move: hoppers fill bottles, anvils mend with them, lecterns bind experience into books.
 
 ## Crushing
