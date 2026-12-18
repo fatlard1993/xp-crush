@@ -12,7 +12,7 @@ Three things crush:
 - **An anvil.** Or a falling stalactite: anything that lands hard enough to hurt a mob. It has to have fallen more than one block, as it does to hurt.
 - **A falling column.** Sand, gravel, concrete powder: a plain falling block landing on an item as part of a column of at least two. One block on its own just pops the item out of the hole it filled, so one block on its own does nothing here either.
 
-The item is destroyed, breaks with its own particles and sound, and pays out where it lay.
+The item is destroyed where it lay, breaking with its own particles and sound, and its experience comes out over the top of whatever crushed it.
 
 **Harder pays more.** An anvil dropped from higher, a taller column of sand, a longer line of blocks behind a piston head: each block of fall beyond the second and each extra block in the stack or the chain adds to what the item pays, up to a ceiling of four times. An anvil from ten up pays nearly double; a piston shoving a full line of twelve pays the ceiling. Pistons closing on one item from several sides add their lines together, and two heads meeting from opposite sides count for more again: being caught between two things driving is not the same as being driven into a wall. A ring of four heads with a block each, pressing on both axes, reaches the ceiling.
 

@@ -15,6 +15,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -86,7 +87,7 @@ public final class Crush {
 				.move(direction.getStepX() * AHEAD, direction.getStepY() * AHEAD, direction.getStepZ() * AHEAD));
 			if (!inside && !pinned) continue;
 			Press press = pressing(level, item);
-			crush(level, item, force(0.0, press.blocks(), press.squeezes()));
+			crush(level, item, force(0.0, press.blocks(), press.squeezes()), item.blockPosition());
 		}
 	}
 
@@ -99,7 +100,7 @@ public final class Crush {
 	 */
 	public static void pinned(ServerLevel level, ItemEntity item, int blocks) {
 		if (!XpCrushConfig.pistons() || item.isRemoved()) return;
-		crush(level, item, force(0.0, blocks, 0));
+		crush(level, item, force(0.0, blocks, 0), item.blockPosition());
 	}
 
 	/**
@@ -177,9 +178,11 @@ public final class Crush {
 
 		double force = force(fallDistance, stacked, 0);
 		BlockPos landing = block.blockPosition();
+		// The whole column comes to rest on the item, so the orbs come out over the top of it.
+		BlockPos filled = landing.above(stacked - 1);
 		for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new AABB(landing))) {
 			if (item.isRemoved()) continue;
-			crush(level, item, force);
+			crush(level, item, force, filled);
 		}
 	}
 
@@ -212,19 +215,40 @@ public final class Crush {
 		return stacked;
 	}
 
-	private static void crush(ServerLevel level, ItemEntity item, double force) {
+	/**
+	 * @param filled the block that is about to stand where the item lay: the anvil, the top of the
+	 *               column, the block the piston drives in
+	 */
+	/**
+	 * Somewhere next to the block about to fill the item's place that nothing fills: above it,
+	 * else beside it. An orb has no way out of a block that lands on it while a player is near,
+	 * because it only looks for open space when nobody is drawing it in, and it can only be drawn
+	 * through open space.
+	 */
+	private static Vec3 payout(ServerLevel level, BlockPos filled, Vec3 fallback) {
+		for (BlockPos pos : new BlockPos[] {filled.above(), filled.north(), filled.south(), filled.east(), filled.west()}) {
+			if (!level.hasChunkAt(pos)) continue;
+			BlockState state = level.getBlockState(pos);
+			if (state.is(Blocks.MOVING_PISTON) || !state.getCollisionShape(level, pos).isEmpty()) continue;
+			return Vec3.atBottomCenterOf(pos);
+		}
+		return fallback;
+	}
+
+	private static void crush(ServerLevel level, ItemEntity item, double force, BlockPos filled) {
 		ItemStack stack = item.getItem();
 		if (stack.isEmpty()) return;
 
 		double worth = Worth.of(stack) * force;
 		Vec3 at = item.position();
+		Vec3 orbs = payout(level, filled, at);
 		item.discard();
 
 		// Fractions are paid by chance rather than dropped, so a stack of things worth a twentieth
 		// each still pays a twentieth each over time.
 		int xp = (int) Math.floor(worth);
 		if (level.getRandom().nextDouble() < worth - xp) xp++;
-		if (xp > 0) ExperienceOrb.award(level, at, xp);
+		if (xp > 0) ExperienceOrb.award(level, orbs, xp);
 
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 0.8F, 0.8F + level.getRandom().nextFloat() * 0.4F);
 		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.getItem()),
