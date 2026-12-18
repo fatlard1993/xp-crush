@@ -3,7 +3,7 @@
 	"id": "xp-crush-gametest",
 	"version": "1.0.0",
 	"name": "XP Crush game tests",
-	"description": "The pictures for the readme and the mod page.",
+	"description": "Crushing, bottling and mending in a running game, and the picture for the readme and the mod page.",
 	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {

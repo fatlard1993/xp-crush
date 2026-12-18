@@ -4,6 +4,8 @@
 
 An item on the floor is worth what went into it, and vanilla has no way to get any of that back. It burns, it despawns, it falls in lava, and the diamonds it was made of are gone. Here, an item that gets **crushed** turns into experience orbs instead, and the amount is worked out from what it took to make. And a few more ways for experience to move: hoppers fill bottles, anvils mend with them, lecterns bind experience into books.
 
+![An anvil fallen onto a stone floor where a pile of diamond gear lay, with the experience it crushed out of them spilled in green orbs all round it](screenshots/crushed.jpg)
+
 ## Crushing
 
 Three things crush:
