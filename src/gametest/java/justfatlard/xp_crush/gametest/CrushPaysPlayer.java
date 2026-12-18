@@ -26,11 +26,18 @@ public final class CrushPaysPlayer implements FabricClientGameTest {
 			connection.waitForChunksRender();
 			server.runCommand("difficulty peaceful");
 			server.runCommand("gamerule block_drops true");
-			server.runCommand("gamemode survival @a");
+			// Below zero on both axes, wherever the player spawned: there a block's centre is its
+			// coordinate plus a half, and an item put at the coordinate with ".5" written after it
+			// lies in the next block over.
 			BlockPos origin = server.computeOnServer(s -> connection.getServerPlayer().blockPosition());
-			int x = origin.getX() + 20;
+			int x = Math.min(origin.getX(), 0) - 24;
 			int y = 100;
-			int z = origin.getZ();
+			int z = Math.min(origin.getZ(), 0) - 24;
+			// Carried there as a spectator, so the wait for its chunks is not a fall.
+			server.runCommand("gamemode spectator @a");
+			server.runCommand("tp @a %d %d %d".formatted(x, y, z));
+			connection.waitForChunksRender();
+			server.runCommand("gamemode survival @a");
 
 			StringBuilder report = new StringBuilder();
 			report.append(anvil(context, server, connection, x, y, z));
@@ -45,7 +52,7 @@ public final class CrushPaysPlayer implements FabricClientGameTest {
 			int x, int y, int z) {
 		platform(server, x, y, z);
 		stand(context, server, x + 4, y, z);
-		server.runCommand("summon minecraft:item %d.5 %d %d.5 {Item:{id:\"minecraft:diamond_chestplate\",count:1}}".formatted(x, y, z));
+		server.runCommand("summon minecraft:item %s %d %s {Item:{id:\"minecraft:diamond_chestplate\",count:1}}".formatted(x + 0.5, y, z + 0.5));
 		context.waitTicks(20);
 		server.runCommand("setblock %d %d %d minecraft:anvil".formatted(x, y + 6, z));
 		return settle(context, server, connection, "anvil", x, y, z);
@@ -58,7 +65,7 @@ public final class CrushPaysPlayer implements FabricClientGameTest {
 		server.runCommand("setblock %d %d %d minecraft:piston[facing=east]".formatted(x, y, z));
 		server.runCommand("setblock %d %d %d minecraft:stone".formatted(x + 2, y, z));
 		stand(context, server, x + 1, y, z + 4);
-		server.runCommand("summon minecraft:item %d.5 %d %d.5 {Item:{id:\"minecraft:diamond_chestplate\",count:1}}".formatted(x + 1, y, z));
+		server.runCommand("summon minecraft:item %s %d %s {Item:{id:\"minecraft:diamond_chestplate\",count:1}}".formatted(x + 1.5, y, z + 0.5));
 		context.waitTicks(20);
 		server.runCommand("setblock %d %d %d minecraft:redstone_block".formatted(x - 1, y, z));
 		return settle(context, server, connection, "piston", x + 1, y, z);
@@ -70,7 +77,7 @@ public final class CrushPaysPlayer implements FabricClientGameTest {
 	}
 
 	private static void stand(ClientGameTestContext context, TestServerContext server, int x, int y, int z) {
-		server.runCommand("tp @a %d.5 %d %d.5".formatted(x, y, z));
+		server.runCommand("tp @a %s %d %s".formatted(x + 0.5, y, z + 0.5));
 		server.runCommand("xp set @a 0 levels");
 		server.runCommand("xp set @a 0 points");
 		context.waitTicks(5);

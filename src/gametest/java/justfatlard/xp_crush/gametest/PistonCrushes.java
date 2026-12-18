@@ -74,7 +74,7 @@ public final class PistonCrushes implements FabricClientGameTest {
 			server.runCommand("setblock " + powerAt + " minecraft:air");
 			context.waitTicks(6);
 		}
-		server.runCommand("summon minecraft:item %d.5 %d %d.5 {Item:{id:\"minecraft:diamond_sword\",count:1}}".formatted(itemX, itemY, z));
+		server.runCommand("summon minecraft:item %s %d %s {Item:{id:\"minecraft:diamond_sword\",count:1}}".formatted(itemX + 0.5, itemY, z + 0.5));
 		context.waitTicks(20);
 		int before = count(server, itemX, itemY, z);
 		server.runCommand("setblock " + powerAt + " minecraft:redstone_block");

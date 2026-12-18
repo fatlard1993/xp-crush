@@ -59,8 +59,8 @@ public final class Showcase implements FabricClientGameTest {
 			for (String item : new String[] {"diamond_pickaxe", "diamond_chestplate", "golden_apple",
 					"diamond_sword", "diamond_axe", "netherite_ingot", "diamond_helmet",
 					"enchanted_golden_apple", "diamond_boots", "diamond_leggings"}) {
-				server.runCommand("summon minecraft:item %d.5 %d %d.5 {Item:{id:\"minecraft:%s\",count:1}}"
-					.formatted(x, y, z, item));
+				server.runCommand("summon minecraft:item %s %d %s {Item:{id:\"minecraft:%s\",count:1}}"
+					.formatted(x + 0.5, y, z + 0.5, item));
 			}
 			context.waitTicks(10);
 			// From high enough to pay well: each block of fall past the second adds.
