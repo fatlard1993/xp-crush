@@ -55,11 +55,11 @@ Write `/xp 500` on the first line of a book and quill and set it on a lectern. I
 
 `/xp all` binds as much as you have once the binding has taken its share, which is the shortcut for emptying yourself into a book before something dangerous.
 
+**Points, never levels.** The ladder gets steeper as it climbs, so a level is worth forty points near the bottom and over a hundred near the top. A tome denominated in levels could be bound cheap and cashed dear. Five hundred points is five hundred points wherever it is spent.
+
 **The share climbs with the amount,** the way the ladder does: five percent plus five more per thousand points, capped at half. Five hundred points pay a 7.5% binding, two thousand pay 15%, a hoard of nine thousand pays the cap. Binding everything into one book is not the cheap way to carry it.
 
 **Small numbers are turned away.** Anything under a hundred points, by default, leaves the book a book with a line saying that binding counts points and not levels, and what a hundred is worth from nothing. Somebody who writes `/xp 4` is nearly always thinking in levels, and a tome of four points would teach them nothing except that it did not work.
-
-**Points, never levels.** The ladder gets steeper as it climbs, so a level is worth forty points near the bottom and over a hundred near the top. A tome denominated in levels could be bound cheap and cashed dear, and the ladder's whole point is that the high rungs are the expensive ones. Five hundred points is five hundred points wherever it is spent.
 
 If you do not have enough, the book stays a book and gains a line spelling out the sum and saying how many you could have bound, and the lectern takes it like any other book. Fix the number and try again; only the first line is read, and a second try replaces the note rather than stacking one. If the spelling is wrong, nothing happens at all.
 
@@ -105,9 +105,9 @@ If you do not have enough, the book stays a book and gains a line spelling out t
 
 ### Pandorical
 
-Not needed for the crushing, the bottles, the mending and the tomes. Without Pandorical, mobs dying on their own pay nothing, and the server's log says so when it starts. Everything here happens on the server and shows up on a vanilla client as items vanishing and orbs appearing, bottles filling, and a book that glows.
+XP Crush goes on the server, with [Fabric API](https://modrinth.com/mod/fabric-api). [Pandorical](https://github.com/fatlard1993/pandorical) is not needed for the crushing, the bottles, the mending and the tomes. Without Pandorical, mobs dying on their own pay nothing, and the server's log says so when it starts. Everything here happens on the server and shows up on a vanilla client as items vanishing and orbs appearing, bottles filling, and a book that glows.
 
-With Pandorical on the server, ops get XP Crush's page in its mods menu: the switches for pistons, anvils and stalactites, falling columns, hopper bottles, anvil mending and tomes, and the column size and the experience a bottle takes. Mobs that die on their own paying a share of their XP is now one of Pandorical's rules of the world, so it needs Pandorical on the server: XP Crush asks for it on, and its switch and share are on Pandorical's page. Prices and scaling stay in the file.
+With Pandorical on the server, ops get XP Crush's page in its mods menu: the switches for pistons, anvils and stalactites, falling columns, hopper bottles, anvil mending and tomes, and the column size and the experience a bottle takes. Mobs that die on their own paying a share of their XP is one of Pandorical's rules of the world, so it needs Pandorical on the server: XP Crush asks for it on, and its switch and share are on Pandorical's page. Prices and scaling stay in the file.
 
 ### Development
 
