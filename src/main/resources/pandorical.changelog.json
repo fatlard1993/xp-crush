@@ -5,6 +5,10 @@
 	],
 	"group": "Storage and crafting",
 	"versions": {
+		"1.2.11": [
+			"A crush's experience comes out over the top of the anvil, sand or pushed block, so a player standing near can collect it instead of it staying stuck inside.",
+			"The readme opens with a picture of an anvil dropped on a pile of gear and the experience spilled round it."
+		],
 		"1.2.6": [
 			"Alchemist, a witch, meets you in its demo."
 		],
