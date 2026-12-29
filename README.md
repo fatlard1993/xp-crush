@@ -32,7 +32,7 @@ An item on the floor is worth what went into it, and vanilla has no way to get a
 
 ### Pandorical
 
-XP Crush goes on the server, with [Fabric API](https://modrinth.com/mod/fabric-api). [Pandorical](https://github.com/fatlard1993/pandorical) is not needed for the crushing, the bottles, the mending and the tomes. Without Pandorical, mobs dying on their own pay nothing, and the server's log says so when it starts. Everything here happens on the server and shows up on a vanilla client as items vanishing and orbs appearing, bottles filling, and a book that glows.
+XP Crush goes on the server, with [Fabric API](https://modrinth.com/mod/fabric-api). [Pandorical](https://github.com/fatlard1993/pandorical) is not needed for the crushing, the bottles, the mending and the tomes. Without Pandorical, mobs dying on their own pay nothing, and the server's log says so when it starts. With it on the server, every Java player needs it to join. Everything here happens on the server and shows up on any client as items vanishing and orbs appearing, bottles filling, and a book that glows.
 
 With Pandorical on the server, ops get XP Crush's page in its mods menu: the switches for pistons, anvils and stalactites, falling columns, hopper bottles, anvil mending and tomes, and the column size and the experience a bottle takes. Mobs that die on their own paying a share of their XP is one of Pandorical's rules of the world, so it needs Pandorical on the server: XP Crush asks for it on, and its switch and share are on Pandorical's page. Prices and scaling stay in the file.
 
